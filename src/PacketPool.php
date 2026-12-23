@@ -282,6 +282,13 @@ class PacketPool{
 		$this->registerPacket(new ClientboundMatchmakingStatePacket());
 		$this->registerPacket(new SetPassengerOfBlockPacket());
 		$this->registerPacket(new ServerboundRegisterAudioContentPacket());
+		$this->registerPacket(new ChatPacket());
+		$this->registerPacket(new ClientboundMusicPlaybackFailurePacket());
+		$this->registerPacket(new ClientboundOnlineMusicPlaybackResponsePacket());
+		$this->registerPacket(new ServerboundRequestOnlineMusicPlaybackPacket());
+		$this->registerPacket(new PlayerToggleArmorVisibilityRequestPacket());
+		$this->registerPacket(new VirtualContainerOpenPacket());
+		$this->registerPacket(new VirtualContainerClosePacket());
 		$this->registerPacket(new ClientboundPlayAudioContentPacket());
 	}
 

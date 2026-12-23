@@ -32,6 +32,7 @@ abstract class AttributeValue{
 		return match(VarInt::readUnsignedInt($in)){
 			AttributeValueBool::ID => AttributeValueBool::read($in),
 			AttributeValueFloat::ID => AttributeValueFloat::read($in),
+			AttributeValueString::ID => AttributeValueString::read($in),
 			AttributeValueColor::ID => AttributeValueColor::read($in),
 			default => throw new PacketDecodeException("Unknown AttributeValue type"),
 		};

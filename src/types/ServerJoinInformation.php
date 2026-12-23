@@ -25,6 +25,7 @@ final class ServerJoinInformation{
 		private ?GatheringJoinInfo $gatheringJoinInfo,
 		private ?StoreEntryPointInfo $storeEntryPointInfo,
 		private ?PresenceInfo $presenceInfo,
+		public readonly ?bool $managedChatEnabled = null,
 	){}
 
 	public function getGatheringJoinInfo() : ?GatheringJoinInfo{ return $this->gatheringJoinInfo; }
@@ -55,6 +56,7 @@ final class ServerJoinInformation{
 			$gatheringJoinInfo,
 			$storeEntryPointInfo,
 			$presenceInfo ?? null,
+			$protocolId >= ProtocolInfo::PROTOCOL_1_26_70 ? CommonTypes::readOptional($in, CommonTypes::getBool(...)) : null,
 		);
 	}
 
@@ -69,6 +71,9 @@ final class ServerJoinInformation{
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
 			CommonTypes::writeOptional($out, $this->storeEntryPointInfo, fn(ByteBufferWriter $out, StoreEntryPointInfo $info) => $info->write($out));
 			CommonTypes::writeOptional($out, $this->presenceInfo, fn(ByteBufferWriter $out, PresenceInfo $info) => $info->write($out, $protocolId));
+		}
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+			CommonTypes::writeOptional($out, $this->managedChatEnabled, CommonTypes::putBool(...));
 		}
 	}
 }

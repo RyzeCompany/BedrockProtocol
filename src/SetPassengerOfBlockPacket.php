@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
+use Ramsey\Uuid\UuidInterface;
+use pocketmine\network\mcpe\protocol\types\PassengerOfBlockArguments;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
@@ -21,6 +21,8 @@ class SetPassengerOfBlockPacket extends DataPacket implements ClientboundPacket{
 	private float $rotation;
 	private float $rotationLimit;
 	private int $emoteType;
+	public int $blockType = 0;
+	public ?UuidInterface $packId = null;
 
 	public static function create(int $passenger, ?BlockPosition $position = null, ?Vector3 $offset = null, float $rotation = 0.0, float $rotationLimit = 0.0, int $emoteType = 0) : self{
 		if(($position === null) !== ($offset === null)){
@@ -48,29 +50,23 @@ class SetPassengerOfBlockPacket extends DataPacket implements ClientboundPacket{
 
 	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
 		$this->passenger = CommonTypes::getActorUniqueId($in);
-		$payload = CommonTypes::readOptional($in, static function(ByteBufferReader $in) : array{
-			$position = CommonTypes::getBlockPosition($in);
-			$offset = CommonTypes::getVector3($in);
-			$rotation = LE::readFloat($in);
-			$rotationLimit = LE::readFloat($in);
-			$emoteType = Byte::readUnsigned($in);
-			if($emoteType > 2){
-				throw new PacketDecodeException("Invalid passenger emote type $emoteType");
-			}
-			return [$position, $offset, $rotation, $rotationLimit, $emoteType];
-		});
-		[$this->position, $this->offset, $this->rotation, $this->rotationLimit, $this->emoteType] = $payload ?? [null, null, 0.0, 0.0, 0];
+		$data = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) => PassengerOfBlockArguments::read($in, $protocolId));
+		$this->position = $data?->position;
+		$this->offset = $data?->offset;
+		$this->rotation = $data?->rotation ?? 0.0;
+		$this->rotationLimit = $data?->rotationLimit ?? 0.0;
+		$this->emoteType = $data?->emoteType ?? 0;
+		$this->blockType = $data?->blockType ?? 0;
+		$this->packId = $data?->packId;
 	}
 
 	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
 		CommonTypes::putActorUniqueId($out, $this->passenger);
-		CommonTypes::writeOptional($out, $this->position, function(ByteBufferWriter $out, BlockPosition $position) : void{
-			CommonTypes::putBlockPosition($out, $position);
-			CommonTypes::putVector3($out, $this->offset ?? throw new \LogicException("Passenger offset required"));
-			LE::writeFloat($out, $this->rotation);
-			LE::writeFloat($out, $this->rotationLimit);
-			Byte::writeUnsigned($out, $this->emoteType);
-		});
+		$data = $this->position === null ? null : new PassengerOfBlockArguments(
+			$this->position, $this->offset ?? throw new \LogicException("Passenger offset required"),
+			$this->rotation, $this->rotationLimit, $this->emoteType, $this->blockType, $this->packId
+		);
+		CommonTypes::writeOptional($out, $data, static fn(ByteBufferWriter $out, PassengerOfBlockArguments $value) => $value->write($out, $protocolId));
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

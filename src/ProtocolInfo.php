@@ -32,7 +32,7 @@ final class ProtocolInfo{
 	 */
 
 	/** Actual Minecraft: PE protocol version */
-	public const CURRENT_PROTOCOL = self::PROTOCOL_1_26_60;
+	public const CURRENT_PROTOCOL = self::PROTOCOL_1_26_70;
 	public const ACCEPTED_PROTOCOL = [
 		self::PROTOCOL_1_20_0,
 		self::PROTOCOL_1_20_10,
@@ -65,14 +65,16 @@ final class ProtocolInfo{
 		self::PROTOCOL_1_26_40,
 		self::PROTOCOL_1_26_45,
 		self::PROTOCOL_1_26_52,
+		self::PROTOCOL_1_26_60,
 		self::CURRENT_PROTOCOL,
 	];
 
 	/** Display version shown in the server logs. This should match the version on the game's home screen. */
-	public const MINECRAFT_VERSION = 'v26.60';
+	public const MINECRAFT_VERSION = 'v26.70';
 	/** Version sent on the network for client side compatibility checks. This may differ from the display version. */
-	public const MINECRAFT_VERSION_NETWORK = '1.26.60';
+	public const MINECRAFT_VERSION_NETWORK = '1.26.70';
 
+	public const PROTOCOL_1_26_70 = 2259;
 	public const PROTOCOL_1_26_61 = 2225;
 	public const PROTOCOL_1_26_60 = 2225;
 	public const PROTOCOL_1_26_52 = 2193;
@@ -370,4 +372,11 @@ final class ProtocolInfo{
 	public const CLIENTBOUND_PLAY_AUDIO_CONTENT_PACKET = 0x167;
 	public const SERVERBOUND_REGISTER_AUDIO_CONTENT_PACKET = 0x168;
 
+	public const CHAT_PACKET = 361;
+	public const CLIENTBOUND_MUSIC_PLAYBACK_FAILURE_PACKET = 365;
+	public const CLIENTBOUND_ONLINE_MUSIC_PLAYBACK_RESPONSE_PACKET = 363;
+	public const SERVERBOUND_REQUEST_ONLINE_MUSIC_PLAYBACK_PACKET = 362;
+	public const PLAYER_TOGGLE_ARMOR_VISIBILITY_REQUEST_PACKET = 364;
+	public const VIRTUAL_CONTAINER_OPEN_PACKET = 366;
+	public const VIRTUAL_CONTAINER_CLOSE_PACKET = 367;
 }

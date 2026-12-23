@@ -24,9 +24,9 @@ final class Protocol2225PacketTest extends TestCase{
 		self::assertSame(2225, ProtocolInfo::PROTOCOL_1_26_61);
 		self::assertContains(2225, ProtocolInfo::ACCEPTED_PROTOCOL);
 		self::assertContains(2193, ProtocolInfo::ACCEPTED_PROTOCOL);
-		self::assertSame(2225, ProtocolInfo::CURRENT_PROTOCOL);
-		self::assertSame('v26.60', ProtocolInfo::MINECRAFT_VERSION);
-		self::assertSame('1.26.60', ProtocolInfo::MINECRAFT_VERSION_NETWORK);
+		self::assertSame(2259, ProtocolInfo::CURRENT_PROTOCOL);
+		self::assertSame('v26.70', ProtocolInfo::MINECRAFT_VERSION);
+		self::assertSame('1.26.70', ProtocolInfo::MINECRAFT_VERSION_NETWORK);
 		self::assertSame(ProtocolInfo::ACCEPTED_PROTOCOL, array_values(array_unique(ProtocolInfo::ACCEPTED_PROTOCOL)));
 	}
 

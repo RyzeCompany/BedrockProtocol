@@ -120,7 +120,7 @@ class AddActorPacket extends DataPacket implements ClientboundPacket{
 			$this->links[] = CommonTypes::getEntityLink($in, $protocolId);
 		}
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			$this->passengerBlockData = CommonTypes::readOptional($in, PassengerOfBlockArguments::read(...));
+			$this->passengerBlockData = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) => PassengerOfBlockArguments::read($in, $protocolId));
 		}
 	}
 
@@ -151,8 +151,8 @@ class AddActorPacket extends DataPacket implements ClientboundPacket{
 			CommonTypes::putEntityLink($out, $protocolId, $link);
 		}
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			CommonTypes::writeOptional($out, $this->passengerBlockData, static function(ByteBufferWriter $out, PassengerOfBlockArguments $data) : void{
-				$data->write($out);
+			CommonTypes::writeOptional($out, $this->passengerBlockData, static function(ByteBufferWriter $out, PassengerOfBlockArguments $data) use ($protocolId) : void{
+				$data->write($out, $protocolId);
 			});
 		}
 	}
