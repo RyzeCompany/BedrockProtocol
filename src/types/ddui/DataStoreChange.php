@@ -18,6 +18,9 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\PacketDecodeException;
+use pocketmine\network\mcpe\protocol\ProtocolInfo;
+use pocketmine\network\mcpe\protocol\types\ddui\update\DataStoreUpdateValueType;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\cereal\DynamicValue;
 use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueType;
@@ -48,6 +51,16 @@ final class DataStoreChange implements DataStoreOperation{
 
 	public static function read(ByteBufferReader $in, int $protocolId) : self{
 		$name = CommonTypes::getString($in);
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+			$count = LE::readUnsignedInt($in);
+			$type = match(VarInt::readUnsignedInt($in)){
+				DataStoreUpdateValueType::DOUBLE => DynamicValueType::DOUBLE,
+				DataStoreUpdateValueType::BOOL => DynamicValueType::BOOL,
+				DataStoreUpdateValueType::STRING => DynamicValueType::STRING,
+				default => throw new PacketDecodeException("Unknown variable value type")
+			};
+			return new self($name, "", $count, DynamicValue::read($in, $type));
+		}
 		$property = CommonTypes::getString($in);
 		$updateCount = VarInt::readUnsignedInt($in);
 
@@ -64,6 +77,18 @@ final class DataStoreChange implements DataStoreOperation{
 
 	public function write(ByteBufferWriter $out, int $protocolId) : void{
 		CommonTypes::putString($out, $this->name);
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+			$type = match($this->data?->getTypeId()){
+				DynamicValueType::DOUBLE => DataStoreUpdateValueType::DOUBLE,
+				DynamicValueType::BOOL => DataStoreUpdateValueType::BOOL,
+				DynamicValueType::STRING => DataStoreUpdateValueType::STRING,
+				default => throw new \InvalidArgumentException("Unsupported variable value type")
+			};
+			LE::writeUnsignedInt($out, $this->updateCount);
+			VarInt::writeUnsignedInt($out, $type);
+			$this->data->write($out);
+			return;
+		}
 		CommonTypes::putString($out, $this->property);
 		VarInt::writeUnsignedInt($out, $this->updateCount);
 

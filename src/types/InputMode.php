@@ -25,4 +25,5 @@ final class InputMode{
 	public const GAME_PAD = 3;
 	/** @deprecated 1.21.120 */
 	public const MOTION_CONTROLLER = 4;
+	public const GAME_PAD_AND_MOUSE = 5;
 }

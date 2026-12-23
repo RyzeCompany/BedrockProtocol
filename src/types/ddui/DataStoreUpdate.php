@@ -60,8 +60,12 @@ final class DataStoreUpdate implements DataStoreOperation{
 
 	public static function read(ByteBufferReader $in, int $protocolId) : self{
 		$name = CommonTypes::getString($in);
-		$property = CommonTypes::getString($in);
-		$path = CommonTypes::getString($in);
+		$property = "";
+		$path = "";
+		if($protocolId < ProtocolInfo::PROTOCOL_1_26_70){
+			$property = CommonTypes::getString($in);
+			$path = CommonTypes::getString($in);
+		}
 
 		$data = match(VarInt::readUnsignedInt($in)){
 			DataStoreUpdateValueType::DOUBLE => DoubleDataStoreUpdateValue::read($in),
@@ -71,7 +75,7 @@ final class DataStoreUpdate implements DataStoreOperation{
 		};
 
 		$updateCount = LE::readUnsignedInt($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0 && $protocolId < ProtocolInfo::PROTOCOL_1_26_70){
 			$pathUpdateCount = LE::readUnsignedInt($in);
 		}
 
@@ -87,12 +91,14 @@ final class DataStoreUpdate implements DataStoreOperation{
 
 	public function write(ByteBufferWriter $out, int $protocolId) : void{
 		CommonTypes::putString($out, $this->name);
-		CommonTypes::putString($out, $this->property);
-		CommonTypes::putString($out, $this->path);
+		if($protocolId < ProtocolInfo::PROTOCOL_1_26_70){
+			CommonTypes::putString($out, $this->property);
+			CommonTypes::putString($out, $this->path);
+		}
 		VarInt::writeUnsignedInt($out, $this->data->getTypeId());
 		$this->data->write($out);
 		LE::writeUnsignedInt($out, $this->updateCount);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0) {
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0 && $protocolId < ProtocolInfo::PROTOCOL_1_26_70) {
 			LE::writeUnsignedInt($out, $this->pathUpdateCount);
 		}
 	}

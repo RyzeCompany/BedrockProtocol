@@ -21,7 +21,7 @@ class ClientboundPlayAudioContentPacket extends PlaySoundPacket{
 	private string $playbackType;
 
 	public static function createAudioContent(string $sharedMetadataJwt, string $playbackContentJwt, string $playbackType, PlaySoundPacket $sound) : self{
-		if($playbackType !== "Music" && $playbackType !== "Sound"){
+		if($playbackType !== "Music" && $playbackType !== "Sound" && $playbackType !== "ConcurrentMusic"){
 			throw new \InvalidArgumentException("Unsupported audio playback type: $playbackType");
 		}
 		$result = new self;
@@ -38,6 +38,8 @@ class ClientboundPlayAudioContentPacket extends PlaySoundPacket{
 		$result->serverSoundHandle = $sound->serverSoundHandle;
 		$result->bypassListenerRangeCheck = $sound->bypassListenerRangeCheck;
 		$result->playbackPositionSeconds = $sound->playbackPositionSeconds;
+		$result->startDelaySeconds = $sound->startDelaySeconds;
+		$result->attachedActorRuntimeId = $sound->attachedActorRuntimeId;
 		return $result;
 	}
 
@@ -49,13 +51,16 @@ class ClientboundPlayAudioContentPacket extends PlaySoundPacket{
 		$this->sharedMetadataJwt = CommonTypes::getString($in);
 		$this->playbackContentJwt = CommonTypes::getString($in);
 		$this->playbackType = CommonTypes::getString($in);
-		if($this->playbackType !== "Music" && $this->playbackType !== "Sound"){
+		if($this->playbackType !== "Music" && $this->playbackType !== "Sound" && !($protocolId >= ProtocolInfo::PROTOCOL_1_26_70 && $this->playbackType === "ConcurrentMusic")){
 			throw new PacketDecodeException("Unknown audio playback type " . $this->playbackType);
 		}
 		parent::decodePayload($in, $protocolId);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
+		if($this->playbackType === "ConcurrentMusic" && $protocolId < ProtocolInfo::PROTOCOL_1_26_70){
+			throw new \InvalidArgumentException("ConcurrentMusic requires protocol 2259");
+		}
 		CommonTypes::putString($out, $this->sharedMetadataJwt);
 		CommonTypes::putString($out, $this->playbackContentJwt);
 		CommonTypes::putString($out, $this->playbackType);
